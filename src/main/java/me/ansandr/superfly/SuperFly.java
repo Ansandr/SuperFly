@@ -3,10 +3,14 @@ package me.ansandr.superfly;
 import me.ansandr.superfly.commands.Commandsetflyloc;
 import me.ansandr.superfly.commands.Commandsuperfly;
 import me.ansandr.superfly.commands.FlyCommand;
+import me.ansandr.superfly.commands.TrailCommand;
 import me.ansandr.superfly.hooks.VaultHook;
+import me.ansandr.superfly.listener.ArrowTrailListener;
 import me.ansandr.superfly.listener.PlayerListener;
+import me.ansandr.superfly.listener.TrailMenuListener;
 import me.ansandr.superfly.settings.Localization;
 import me.ansandr.superfly.settings.Settings;
+import me.ansandr.superfly.task.TaskArrowTrail;
 import me.ansandr.superfly.util.MessageManager;
 import org.bukkit.World;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -23,6 +27,10 @@ import java.util.Map;
 public class SuperFly extends JavaPlugin {
 	
 	private static SuperFly instance;
+
+	private ArrowTrailManager arrowTrails;
+	public ArrowTrailManager getArrowTrails() { return arrowTrails; }
+
 	// LOCALIZATION
 	private Localization localization;
 	private MessageManager messageManager;
@@ -41,6 +49,15 @@ public class SuperFly extends JavaPlugin {
 	@Override
 	public void onEnable() {
 		onReload();
+
+		// TrailManager
+		arrowTrails = new ArrowTrailManager(this);
+		arrowTrails.load();
+		arrowTrails.start();
+		getServer().getPluginManager().registerEvents(new TrailMenuListener(), this);
+		TaskArrowTrail arrowTask = new TaskArrowTrail();
+		arrowTask.runTaskTimer(this, 1L, 1L);
+		getServer().getPluginManager().registerEvents(new ArrowTrailListener(arrowTrails, arrowTask), this);
 		
 		// Messages manager
 		messageManager = new MessageManager(this);
@@ -52,6 +69,8 @@ public class SuperFly extends JavaPlugin {
 		getCommand("fly").setExecutor(new FlyCommand(this));
 		getCommand("superfly").setExecutor(new Commandsuperfly(this));
 		getCommand("setflyloc").setExecutor(new Commandsetflyloc(this));
+		getCommand("trail").setExecutor(new TrailCommand(arrowTrails));
+
 		
 		// Register Events
 		getServer().getPluginManager().registerEvents(new PlayerListener(this), this);
@@ -76,12 +95,18 @@ public class SuperFly extends JavaPlugin {
 		messagesConfig = localization.getConfig();
 		// Register permissions
 		registerPermissions();
-		
+
+		if (arrowTrails != null) arrowTrails.load();
 		if (!setupVault()) {
             getLogger().warning(String.format("[%s] - ������ Vault �� ������!", getDescription().getName()));
             getLogger().warning(String.format("�������� ����� �� ������� ���������!")); //TODO
             return;
         }
+	}
+
+	@Override
+	public void onDisable() {
+		if (arrowTrails != null) arrowTrails.stop();
 	}
 	
 	private boolean setupVault() {

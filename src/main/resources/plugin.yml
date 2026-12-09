@@ -1,8 +1,8 @@
-name: SuperFly
+name: SuperCosmetic
 main: me.ansandr.superfly.SuperFly
 version: 1.0.0
 author: Ansandr
-api-version: 1.13
+api-version: 26.3
 
 commands:
   fly:
@@ -10,6 +10,9 @@ commands:
   superfly:
   setflyloc:
     permission: superfly.fly
+  trail:
+    description: Arrow trail menu
+    aliases: [ arrowtrail, Косметика ]
 permissions:
   #Command permissions
   superfly.fly:
@@ -17,6 +20,9 @@ permissions:
     default: op
   superfly.fly.others:
     description: set fly mode to others
+    default: op
+  arrowtrail.use:
+    description: Allow to use arrow trails
     default: op
  
   #General permissions

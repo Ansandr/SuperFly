@@ -1,13 +1,13 @@
 particle:
   play_sound: true
-  coordinates: '~ ~-1 ~'
+  coordinates: '~ ~-0.7 ~'
 
 # Взыскание опыта за время полета
 expFly:
   enable: true
-  # С каким периородм забирать cost опыта (в тиках)
+  # С каким периодом забирать cost опыта (в тиках)
   period: 5
-  # Сколько опыта съедаеться за period
+  # Сколько опыта съедается за period
   cost: 5.0
 
 
@@ -18,7 +18,7 @@ moneyFly:
   period: 5
   cost: 5.0
 
-# Сколько времени моэет летать игрок
+# Сколько времени может летать игрок
 tempFly:
   enable: false
   default_time: 100 #0 если безгранично
@@ -42,7 +42,7 @@ radiusFly:
 # Телепортировать игрока на начальную точку когда
 # false - выключать флай #todo
 fly_disabling_teleport_to_start: true
-# Виды счетсиков времени в режиме полета
+# Виды счетчиков времени в режиме полета
 # Работает, если tempFly.enable включен.
 timers:
   chat: true
@@ -56,3 +56,24 @@ restrictions:
   projectile: true
   interact: true
 enable_world_permission: true
+
+# Эффекты полета стрел
+arrowtrail:
+  styles:
+    flame:
+      name: "Огненный"
+      particle: flame
+      count: 2
+      offset: [0.05, 0.05, 0.05]
+      speed: 0.01
+    aqua:
+      name: "Аква"
+      particle: dust
+      color: "0,255,255"
+      size: 1.0
+      count: 2
+    dragon:
+      name: "Дыхание дракона"
+      particle: dragon_breath
+      count: 2
+      speed: 0.02

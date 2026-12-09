@@ -3,11 +3,14 @@ package me.ansandr.superfly.listener;
 import me.ansandr.superfly.SuperFly;
 import me.ansandr.superfly.settings.Settings;
 import me.ansandr.superfly.task.TaskFlyParticle;
+import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.ProjectileLaunchEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.player.PlayerToggleFlightEvent;
@@ -23,7 +26,17 @@ public class PlayerListener implements Listener {
 	public PlayerListener(SuperFly plugin) {
 		this.plugin = plugin;
 	}
-	
+
+	@EventHandler
+	public void onJoin(PlayerJoinEvent e) {
+		Player p = e.getPlayer();
+		Bukkit.getScheduler().runTaskLater(plugin, () -> {
+			if (p.isOnline() && p.isFlying() && p.getGameMode() != GameMode.SPECTATOR) {
+				new TaskFlyParticle(p, plugin).runTaskTimer(plugin, 1, 3);
+			}
+		}, 1L);
+	}
+
 	@EventHandler
 	public void onQuit(PlayerQuitEvent e) {
 		Player p = e.getPlayer();
@@ -57,16 +70,16 @@ public class PlayerListener implements Listener {
 
 	@EventHandler
 	public void onDamage(EntityDamageByEntityEvent e) {
-		if (!(e.getDamager() instanceof Player damager)) return; 	//Если не игрок
+		if (!(e.getDamager() instanceof Player damager)) return;    //Если не игрок
 
-		if (damager.isFlying()) {									// Если летае
-			if (e.getEntity() instanceof Player) {					// Если ударил игрока
+		if (damager.isFlying()) {                                    // Если летает
+			if (e.getEntity() instanceof Player) {                    // Если ударил игрока
 				if (!Settings.REST_PVP) return;
 				if (!damager.hasPermission("superfly.bypass.pvp")) {
 					damager.sendMessage(tl("restriction.pvp"));
 					e.setCancelled(true);
 				}
-			} else if(e.getEntity() instanceof Mob entity) {
+			} else if (e.getEntity() instanceof Mob entity) {
 				if (!Settings.REST_PVE) return;
 				if (entity instanceof Boss) {
 					if (!Settings.REST_PVE_BOSS) return;

@@ -13,9 +13,7 @@ public class TaskFlyParticle extends BukkitRunnable {
 
 	private Player player;
 	
-	private double x;
-	private double y;
-	private double z;
+	private double x, y, z;
 	
 	public TaskFlyParticle(Player player, SuperFly plugin) {
 		this.player = player;
@@ -33,19 +31,18 @@ public class TaskFlyParticle extends BukkitRunnable {
 			Location loc = pLoc.add(x, y, z);
 
 			player.spawnParticle(Particle.CLOUD, loc, 2, 0, 0, 0, 0.1);
-		} else {
-			this.cancel();
-		}
-
+		} else	this.cancel();
 	}
 	
 	private void getRelativeCoordinates(String cords) {
-		cords = cords.replace("~", "");
-
-		String[] cord = cords.split(" ");
-
-		x = Double.valueOf(cord[0]);
-		y = Double.valueOf(cord[1]);
-		z = Double.valueOf(cord[2]);
+		String[] parts = cords.trim().split("\\s+");
+		double[] v = new double[3];
+		for (int i = 0; i < 3 && i < parts.length; i++) {
+			String n = parts[i].replace("~", "");
+			v[i] = n.isEmpty() ? 0 : Double.parseDouble(n);
+		}
+		x = v[0];
+		y = v[1];
+		z = v[2];
 	}
 }
